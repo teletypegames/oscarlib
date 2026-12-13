@@ -7,7 +7,8 @@ set -eu
 cd "$(dirname "$0")/.."
 dirs=$(find . -mindepth 1 -maxdepth 1 -type d ! -name '.*' ! -name ttg ! -name tools ! -name test ! -name build | sort)
 hits=
-[ -z "$dirs" ] || hits=$(grep -rnE --exclude='*.md' '(^|[^A-Za-z0-9_])(ttg/|ttg_|TTG_|Ttg[A-Z.])' $dirs || true)
+# find + grep, not grep -r --exclude: busybox grep (the alpine CI image) has no --exclude
+[ -z "$dirs" ] || hits=$(find $dirs -type f ! -name '*.md' -exec grep -nE '(^|[^A-Za-z0-9_])(ttg/|ttg_|TTG_|Ttg[A-Z.])' /dev/null {} + || true)
 if [ -n "$hits" ]; then
   echo "check-core-ttg: the general code must not refer to ttg/:"
   echo "$hits"
